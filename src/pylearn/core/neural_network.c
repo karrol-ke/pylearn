@@ -29,4 +29,9 @@ int neural_network(
         neurons[i] = middle_layer;
     }
     neurons[layer_count - 1] = output_layer;
+
+    // -- MEMORY ALLOCATION --
+
+    double **weights = calloc(layer_count - 1, sizeof(double *));
+    
 }
