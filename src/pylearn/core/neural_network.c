@@ -58,5 +58,21 @@ int neural_network(
     for (int i = 0; i < layer_count; i++){
         activations[i] = calloc(neurons[i], sizeof(double));
     }
+
+    // Initialize weights and bias
+    for (int i = 0; i < (layer_count - 1); i++){
+        
+        int previous = neurons[i];
+        int current = neurons[i + 1];
+
+        for (int x = 0; x < current; x++){
+            for (int y = 0; y < previous; y++){
+                int index = x * previous + y;
+                weights[i][index] = ((double)rand() / RAND_MAX - 0.5) * 0.6;
+            }
+
+            bias[i][x] = 0.0;
+        }
+    }
     
 }
