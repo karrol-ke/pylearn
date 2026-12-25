@@ -1,11 +1,65 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// -- ACTIVATION FUNCTIONS --
+
+double sigmoid(double x){
+    if (x >= 0.0){
+        return 1.0 / (1.0 + exp(-x));
+    }
+    double e = exp(x);
+    return e / (1.0 + e);
+}
+
+void softmax(double *values, int size){
+    double max = values[0];
+    double sum = 0.0;
+
+    for (int i = 1; i < size; i++){
+        if (values[i] > max)
+            max = values[i];
+    }
+
+    for (int i = 0; i < size; i++){
+        values[i] = exp(values[i] - max);
+        sum += values[i];
+    }
+
+    for (int i = 0; i < size; i++){
+        values[i] /= sum;
+    }
+}
+
 // -- FORWARD PROPAGATION --
 
 void forward_propagation(int layer_count, int *neurons, double **weights, double **bias, double **activations){
 
+    for (int layer = 0; layer < (layer_count - 1); layer++){
+        int previous = neurons[layer];
+        int current = neurons[layer - 1];
+
+        for (int i = 0; i < current; i++){
+            double z = bias[layer][i];
+
+            for (int x = 0; x < previous; x++){
+                int index = i * previous + x;
+                z += activations[layer][x] * weights[layer][index];
+            }
+
+            if (layer == layer_count - 2){
+                activations[layer + 1][i] = z;
+            }else{
+                activations[layer + 1][i] = sigmoid(z);
+            }
+        }
+
+        if (layer == layer_count - 2){
+            softmax(activations[layer + 1], current);
+        }
+    }
+
 }
+
 
 int neural_network(
     // Data parameters
