@@ -85,16 +85,14 @@ double calculate_loss(const double *target, const double *prediction, int output
 
 // -- BACKPROPAGATION --
 
-void backward_propagation(int layer_count, int *neurons, double **weights, double **activations, double **deltas, const double *target)
-{
+void backward_propagation(int layer_count, int *neurons, double **weights, double **activations, double **deltas, const double *target){
     int output_layer = layer_count - 1;
 
     // 1. Output layer error
     int output_size = neurons[output_layer];
 
     for (int i = 0; i < output_size; i++){
-        deltas[output_layer][i] =
-            activations[output_layer][i] - target[i];
+        deltas[output_layer][i] = activations[output_layer][i] - target[i];
     }
 
     // 2. Hidden layer errors
@@ -114,6 +112,27 @@ void backward_propagation(int layer_count, int *neurons, double **weights, doubl
 
             // Sigmoid derivative
             deltas[layer][j] = error * a * (1.0 - a);
+        }
+    }
+}
+
+// -- UPDATE WEIGHTS AND BIASES --
+
+void update_weights(int layer_count, int *neurons, double **weights, double **biases, double **activations, double **deltas, double learning_rate){
+    for (int layer = 0; layer < layer_count - 1; layer++){
+        int previous = neurons[layer];
+        int current = neurons[layer + 1];
+
+        for (int j = 0; j < current; j++){
+
+            for (int k = 0; k < previous; k++){
+                int index = j * previous + k;
+                double gradient = deltas[layer + 1][j] * activations[layer][k];
+                weights[layer][index] -= learning_rate * gradient;
+            }
+
+            // Update bias
+            biases[layer][j] -= learning_rate * deltas[layer + 1][j];
         }
     }
 }
