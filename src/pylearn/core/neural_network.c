@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
 // -- ACTIVATION FUNCTIONS --
 
@@ -46,18 +47,40 @@ void forward_propagation(int layer_count, int *neurons, double **weights, double
                 z += activations[layer][x] * weights[layer][index];
             }
 
+            // Applaying sigmoid
             if (layer == layer_count - 2){
                 activations[layer + 1][i] = z;
             }else{
                 activations[layer + 1][i] = sigmoid(z);
             }
         }
-
+        
+        // Output layer: Softmax is applied after this loop
         if (layer == layer_count - 2){
             softmax(activations[layer + 1], current);
         }
     }
 
+}
+
+// -- LOSS CALCULATION --
+
+double calculate_loss(const double *target, const double *prediction, int output_size){
+    double loss = 0.0;
+
+    for (int i = 0; i < output_size; i++){
+        if (target[i] != 0.0){
+            double p = prediction[i];
+
+            // Prevent log(0)
+            if (p < 1e-15)
+                p = 1e-15;
+
+            loss -= target[i] * log(p);
+        }
+    }
+
+    return loss;
 }
 
 
