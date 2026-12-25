@@ -83,6 +83,41 @@ double calculate_loss(const double *target, const double *prediction, int output
     return loss;
 }
 
+// -- BACKPROPAGATION --
+
+void backward_propagation(int layer_count, int *neurons, double **weights, double **activations, double **deltas, const double *target)
+{
+    int output_layer = layer_count - 1;
+
+    // 1. Output layer error
+    int output_size = neurons[output_layer];
+
+    for (int i = 0; i < output_size; i++){
+        deltas[output_layer][i] =
+            activations[output_layer][i] - target[i];
+    }
+
+    // 2. Hidden layer errors
+    for (int layer = output_layer - 1; layer >= 1; layer--){
+        int current = neurons[layer];
+        int next = neurons[layer + 1];
+
+        for (int j = 0; j < current; j++){
+            double error = 0.0;
+
+            for (int k = 0; k < next; k++){
+                int index = k * current + j;
+                error += weights[layer][index] * deltas[layer + 1][k];
+            }
+
+            double a = activations[layer][j];
+
+            // Sigmoid derivative
+            deltas[layer][j] = error * a * (1.0 - a);
+        }
+    }
+}
+
 
 int neural_network(
     // Data parameters
