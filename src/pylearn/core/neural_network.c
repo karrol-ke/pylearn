@@ -1,9 +1,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// -- FORWARD PROPAGATION --
+
+void forward_propagation(int layer_count, int *neurons, double **weights, double **bias, double **activations){
+
+}
+
 int neural_network(
     // Data parameters
     const double *data,
+    const char *target,
     int rows,
     int columns,
     // Network parameter
@@ -17,7 +24,7 @@ int neural_network(
     -2 = Memory allocation failed.
     */
 ){
-    if (data == NULL || rows <= 0 || columns <= 0 || input_layer <= 0 || middle_layer_count < 0 || middle_layer <= 0 || output_layer <= 0 || columns != input_layer){
+    if (data == NULL || target == NULL || rows <= 0 || columns <= 0 || input_layer <= 0 || middle_layer_count < 0 || middle_layer <= 0 || output_layer <= 0 || columns != input_layer){
         return -1;
     }
 
